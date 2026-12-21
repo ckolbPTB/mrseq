@@ -14,7 +14,6 @@ from mrseq.preparations import add_t1_inv_prep
 from mrseq.utils import MultiEchoAcquisition
 from mrseq.utils import cartesian_phase_encoding
 from mrseq.utils import find_gx_flat_time_on_adc_raster
-from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
 from mrseq.utils import sys_defaults
 from mrseq.utils import write_sequence
