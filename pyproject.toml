@@ -55,7 +55,7 @@ tests = [
     "pytest-cov",
     "pytest-xdist",
 ]
-examples = ["mrzerocore>=0.4.3,<1.0", "mrpro", "cmap"]
+examples = ["mrzerocore>=1.0.5", "mrpro", "cmap"]
 dev = ["mrseq[tests, examples]", "jupyter-book<2.0"]
 
 [project.urls]
@@ -67,6 +67,7 @@ testpaths = ["tests"]
 filterwarnings = [
     "error",
     'ignore:WARNING! The sequence in memory uses "soft delay" extension, which is incompatible with the file format v1.4.1',
+    "ignore:Due to '_pack_'.*:DeprecationWarning",
 ]
 
 [tool.ruff]
