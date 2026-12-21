@@ -412,7 +412,7 @@ def main(
     n_fully_sampled_center: int = 12,
     partial_echo_factor: float = 1.0,
     slice_thickness: float = 8e-3,
-    receiver_bandwidth_per_pixel: float = 1000,  # Hz/pixel
+    receiver_bandwidth_per_pixel: float = 950,  # Hz/pixel
     show_plots: bool = True,
     test_report: bool = True,
     timing_check: bool = True,
@@ -485,7 +485,7 @@ def main(
     n_readout_with_oversampling = int(n_readout * readout_oversampling * partial_echo_factor)
     # define ADC and gradient timing
     adc_dwell_time = 1.0 / (receiver_bandwidth_per_pixel * n_readout_with_oversampling)
-    gx_pre_duration = 0.768e-3  # duration of readout pre-winder gradient [s]
+    gx_pre_duration = 0.96e-3  # duration of readout pre-winder gradient [s]
     gx_flat_time, adc_dwell_time = find_gx_flat_time_on_adc_raster(
         n_readout_with_oversampling, adc_dwell_time, system.grad_raster_time, system.adc_raster_time
     )

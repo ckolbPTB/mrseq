@@ -7,7 +7,7 @@ from mrseq.utils.system_defaults import sys_a
 from mrseq.utils.system_defaults import sys_b
 from mrseq.utils.system_defaults import sys_c
 
-EXPECTED_DUR = 11.11515  # defined 2026-07-24
+EXPECTED_DUR = 11.30043  # defined 2026-21-21
 
 
 def test_default_seq_duration(system_defaults):
