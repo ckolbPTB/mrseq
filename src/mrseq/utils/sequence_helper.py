@@ -211,7 +211,7 @@ def make_trapezoid_readout(
             area=area,
             delay=delay,
             duration=duration,
-            fall_time=fall_time,
+            fall_time=system.adc_dead_time,
             flat_area=flat_area,
             flat_time=flat_time,
             max_grad=max_grad,
