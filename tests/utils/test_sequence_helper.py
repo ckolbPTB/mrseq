@@ -94,7 +94,7 @@ GRAD_RASTER = 10e-6
         (500e-6, GRAD_RASTER),
     ],
 )
-def test_on_raster_unchanged_without_warning(value, raster):
+def test_check_on_raster_unchanged_without_warning(value, raster):
     """Test no warning is raised and values remain unchanged."""
     result = check_on_raster(value, raster, 'x')
     assert result == pytest.approx(round(value / raster) * raster, abs=1e-12)
@@ -104,7 +104,7 @@ def test_on_raster_unchanged_without_warning(value, raster):
     ('value', 'raster', 'expected'),
     [(503e-6, GRAD_RASTER, 510e-6), (1280.4e-6, RF_RASTER, 1281e-6), (1279.6e-6, RF_RASTER, 1280e-6)],
 )
-def test_off_raster_rounds_up_and_warns(value, raster, expected):
+def test_check_on_raster_rounds_up_and_warns(value, raster, expected):
     """Test rounding and warning."""
     with pytest.warns(UserWarning, match='gx_flat_time'):
         result = check_on_raster(value, raster, 'gx_flat_time')
