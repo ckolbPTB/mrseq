@@ -3,7 +3,7 @@
 import pytest
 from mrseq.sequences.t1_molli_bssfp import main as create_seq
 
-EXPECTED_DUR = 11.30043  # defined 2026-21-21
+EXPECTED_DUR = 11.30043  # defined 2026-12-21
 
 
 def test_default_seq_duration(system_defaults):
