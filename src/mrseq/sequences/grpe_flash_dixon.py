@@ -11,6 +11,7 @@ from raw2ismrmrd.utils import MatrixSize
 from raw2ismrmrd.utils import create_header
 
 from mrseq.utils import MultiEchoAcquisition
+from mrseq.utils import check_on_raster
 from mrseq.utils import find_gx_flat_time_on_adc_raster
 from mrseq.utils import round_to_raster
 from mrseq.utils import sys_defaults
@@ -121,6 +122,11 @@ def grpe_flash_dixon_kernel(
 
     if n_dummy_spokes < 0:
         raise ValueError('Number of dummy spokes must be >= 0.')
+
+    rf_duration = check_on_raster(rf_duration, system.rf_raster_time, 'rf_duration')
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    gx_spoil_duration = check_on_raster(gx_spoil_duration, system.grad_raster_time, 'gx_spoil_duration')
 
     spoke_angle = GOLDEN_ANGLE_HALF_CIRCLE
     rpe_radial_shift = [0, 0.5, 0.25, 0.75]

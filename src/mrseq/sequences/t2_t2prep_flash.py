@@ -7,6 +7,7 @@ import pypulseq as pp
 
 from mrseq.preparations.t2_prep import add_t2_prep
 from mrseq.utils import cartesian_phase_encoding
+from mrseq.utils import check_on_raster
 from mrseq.utils import find_gx_flat_time_on_adc_raster
 from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
@@ -106,6 +107,11 @@ def t2_t2prep_flash_kernel(
     """
     if readout_oversampling < 1:
         raise ValueError('Readout oversampling factor must be >= 1.')
+
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    rf_duration = check_on_raster(rf_duration, system.rf_raster_time, 'rf_duration')
+    gz_spoil_duration = check_on_raster(gz_spoil_duration, system.grad_raster_time, 'gz_spoil_duration')
 
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)

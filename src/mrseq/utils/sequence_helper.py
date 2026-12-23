@@ -1,5 +1,6 @@
 """Helper functions for the creation of sequences."""
 
+import warnings
 from importlib.metadata import PackageNotFoundError
 from importlib.metadata import version
 from types import SimpleNamespace
@@ -35,6 +36,23 @@ def round_to_raster(value: float, raster_time: float, method: Literal['floor', '
         return raster_time * np.ceil(value / raster_time).item()
     else:
         raise ValueError(f'Unknown rounding method: {method}. Expected: "floor", "round" or "ceil".')
+
+
+def check_on_raster(value: float, raster_time: float, name: str) -> float:
+    """Return unchanged value if it is already on the raster, rounding up with a warning if it was not."""
+    nearest = round_to_raster(value, raster_time, 'round')
+
+    # Already on the raster (tolerance avoids float noise such as 1280.0000000000002)
+    if np.isclose(value, nearest, rtol=0, atol=1e-6 * raster_time):
+        return value
+
+    rounded_up = round_to_raster(value, raster_time, 'ceil')
+    warnings.warn(
+        f'{name} = {value * 1e6:.3f} us is not a multiple of the raster time {raster_time * 1e6:.3f} us. '
+        'Rounding up to {rounded_up * 1e6:.3f} us.',
+        stacklevel=2,
+    )
+    return rounded_up
 
 
 def find_gx_flat_time_on_adc_raster(

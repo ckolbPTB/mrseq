@@ -5,6 +5,7 @@ from pathlib import Path
 import numpy as np
 import pypulseq as pp
 
+from mrseq.utils import check_on_raster
 from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
 from mrseq.utils import sys_defaults
@@ -82,6 +83,12 @@ def t2_multi_echo_se_single_line_kernel(
     time_to_first_tr_block
         End point of first TR block.
     """
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    rf90_duration = check_on_raster(rf90_duration, system.rf_raster_time, 'rf90_duration')
+    rf180_duration = check_on_raster(rf180_duration, system.rf_raster_time, 'rf180_duration')
+    gz_spoil_duration = check_on_raster(gz_spoil_duration, system.grad_raster_time, 'gz_spoil_duration')
+
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)
 

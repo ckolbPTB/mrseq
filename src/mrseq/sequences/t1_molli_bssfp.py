@@ -13,6 +13,7 @@ from raw2ismrmrd.utils import create_header
 from mrseq.preparations import add_t1_inv_prep
 from mrseq.utils import MultiEchoAcquisition
 from mrseq.utils import cartesian_phase_encoding
+from mrseq.utils import check_on_raster
 from mrseq.utils import find_gx_flat_time_on_adc_raster
 from mrseq.utils import round_to_raster
 from mrseq.utils import sys_defaults
@@ -115,6 +116,13 @@ def t1_molli_bssfp_kernel(
     """
     if partial_echo_factor > 1 or partial_echo_factor < 0.5:
         raise ValueError('Partial echo factor has to be within 0.5 and 1')
+
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    rf_duration = check_on_raster(rf_duration, system.rf_raster_time, 'rf_duration')
+    rf_inv_duration = check_on_raster(rf_inv_duration, system.rf_raster_time, 'rf_inv_duration')
+    rf_inv_spoil_risetime = check_on_raster(rf_inv_spoil_risetime, system.grad_raster_time, 'rf_inv_spoil_risetime')
+    rf_inv_spoil_flattime = check_on_raster(rf_inv_spoil_flattime, system.grad_raster_time, 'rf_inv_spoil_flattime')
 
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)

@@ -2,6 +2,7 @@
 
 import pypulseq as pp
 import pytest
+from mrseq.utils import check_on_raster
 from mrseq.utils import find_gx_flat_time_on_adc_raster
 from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
@@ -79,6 +80,35 @@ def test_round_to_raster_invalid_method():
     """Test that an invalid method raises a ValueError."""
     with pytest.raises(ValueError, match='Unknown rounding method'):
         round_to_raster(1.0, 1.0, 'invalid')  # type: ignore[arg-type]
+
+
+RF_RASTER = 1e-6
+GRAD_RASTER = 10e-6
+
+
+@pytest.mark.parametrize(
+    ('value', 'raster'),
+    [
+        (1.28e-3, RF_RASTER),  # on raster
+        (1280.0000000000002e-6, RF_RASTER),  # float noise, must not become 1281 us
+        (500e-6, GRAD_RASTER),
+    ],
+)
+def test_on_raster_unchanged_without_warning(value, raster):
+    """Test no warning is raised and values remain unchanged."""
+    result = check_on_raster(value, raster, 'x')
+    assert result == pytest.approx(round(value / raster) * raster, abs=1e-12)
+
+
+@pytest.mark.parametrize(
+    ('value', 'raster', 'expected'),
+    [(503e-6, GRAD_RASTER, 510e-6), (1280.4e-6, RF_RASTER, 1281e-6), (1279.6e-6, RF_RASTER, 1280e-6)],
+)
+def test_off_raster_rounds_up_and_warns(value, raster, expected):
+    """Test rounding and warning."""
+    with pytest.warns(UserWarning, match='gx_flat_time'):
+        result = check_on_raster(value, raster, 'gx_flat_time')
+    assert result == pytest.approx(expected, abs=1e-12)
 
 
 @pytest.mark.parametrize(

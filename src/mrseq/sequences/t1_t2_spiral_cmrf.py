@@ -13,6 +13,7 @@ from raw2ismrmrd.utils import create_header
 
 from mrseq.preparations import add_t1_inv_prep
 from mrseq.preparations import add_t2_prep
+from mrseq.utils import check_on_raster
 from mrseq.utils import round_to_raster
 from mrseq.utils import spiral_acquisition
 from mrseq.utils import sys_defaults
@@ -94,6 +95,11 @@ def t1_t2_spiral_cmrf_kernel(
     """
     if readout_oversampling < 1:
         raise ValueError('Readout oversampling factor must be >= 1.')
+
+    rf_inv_duration = check_on_raster(rf_inv_duration, system.rf_raster_time, 'rf_inv_duration')
+    rf_inv_spoil_risetime = check_on_raster(rf_inv_spoil_risetime, system.grad_raster_time, 'rf_inv_spoil_risetime')
+    rf_inv_spoil_flattime = check_on_raster(rf_inv_spoil_flattime, system.grad_raster_time, 'rf_inv_spoil_flattime')
+    rf_duration = check_on_raster(rf_duration, system.rf_raster_time, 'rf_duration')
 
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)

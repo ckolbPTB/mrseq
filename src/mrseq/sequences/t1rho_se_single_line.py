@@ -6,6 +6,7 @@ import numpy as np
 import pypulseq as pp
 
 from mrseq.preparations import add_t1rho_prep
+from mrseq.utils import check_on_raster
 from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
 from mrseq.utils import sys_defaults
@@ -97,6 +98,18 @@ def t1rho_se_single_line_kernel(
     min_te
         Shortest possible echo time.
     """
+    rf_spin_lock_duration = check_on_raster(rf_spin_lock_duration, system.rf_raster_time, 'rf_spin_lock_duration')
+    spin_lock_spoiler_ramp_time = check_on_raster(
+        spin_lock_spoiler_ramp_time, system.grad_raster_time, 'spin_lock_spoiler_ramp_time'
+    )
+    spin_lock_spoiler_flat_time = check_on_raster(
+        spin_lock_spoiler_flat_time, system.grad_raster_time, 'spin_lock_spoiler_flat_time'
+    )
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    rf90_duration = check_on_raster(rf90_duration, system.rf_raster_time, 'rf90_duration')
+    rf180_duration = check_on_raster(rf180_duration, system.rf_raster_time, 'rf180_duration')
+
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)
 
