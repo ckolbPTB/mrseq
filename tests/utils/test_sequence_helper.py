@@ -1,7 +1,9 @@
 """Tests for sequence helper functions."""
 
+import pypulseq as pp
 import pytest
 from mrseq.utils import find_gx_flat_time_on_adc_raster
+from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
 
 
@@ -121,3 +123,56 @@ def test_find_gx_flat_time_on_adc_raster_no_solution():
             adc_raster_time=1e-6,
             max_m=1,  # Restrict search range to make solution impossible
         )
+
+
+def test_make_trapezoid_readout_short_adc_dead_time(system_defaults):
+    """Test that the gradient is not changed if the rise time is already longer than the adc dead time."""
+    system_defaults.adc_dead_time = 10e-6
+    kwargs = {'channel': 'x', 'flat_area': 640, 'flat_time': 3.2e-3, 'system': system_defaults}
+    gx = make_trapezoid_readout(**kwargs)
+    gx_ref = pp.make_trapezoid(**kwargs)
+
+    assert gx_ref.rise_time > system_defaults.adc_dead_time
+    assert gx.rise_time == gx_ref.rise_time
+    assert gx.flat_time == gx_ref.flat_time
+    assert gx.fall_time == gx_ref.fall_time
+    assert gx.amplitude == gx_ref.amplitude
+
+
+def test_make_trapezoid_readout_long_adc_dead_time(system_defaults):
+    """Test that rise and fall time are extended to the adc dead time without changing the flat part."""
+    system_defaults.adc_dead_time = 200e-6
+    kwargs = {'channel': 'x', 'flat_area': 640, 'flat_time': 3.2e-3, 'system': system_defaults}
+    gx = make_trapezoid_readout(**kwargs)
+    gx_ref = pp.make_trapezoid(**kwargs)
+
+    assert gx_ref.rise_time < system_defaults.adc_dead_time
+    assert gx.rise_time == pytest.approx(system_defaults.adc_dead_time)
+    assert gx.fall_time == pytest.approx(system_defaults.adc_dead_time)
+    assert gx.flat_time == pytest.approx(gx_ref.flat_time)
+    assert gx.flat_area == pytest.approx(gx_ref.flat_area)
+    assert gx.amplitude == pytest.approx(gx_ref.amplitude)
+
+
+@pytest.mark.parametrize('adc_dead_time', [10e-6, 200e-6])
+def test_make_trapezoid_readout_adc_timing(system_defaults, adc_dead_time):
+    """Test that an adc during the flat part of the readout gradient does not violate the adc dead time."""
+    system_defaults.adc_dead_time = adc_dead_time
+    gx = make_trapezoid_readout(channel='x', flat_area=640, flat_time=3.2e-3, system=system_defaults)
+    adc = pp.make_adc(num_samples=128, duration=gx.flat_time, delay=gx.rise_time, system=system_defaults)
+
+    seq = pp.Sequence(system=system_defaults)
+    seq.add_block(gx, adc)
+    ok, error_report = seq.check_timing()
+    assert ok, error_report
+
+
+def test_make_trapezoid_readout_without_system():
+    """Test that the gradient matches the PyPulseq trapezoid if no system is provided."""
+    gx = make_trapezoid_readout(channel='x', flat_area=640, flat_time=3.2e-3)
+    gx_ref = pp.make_trapezoid(channel='x', flat_area=640, flat_time=3.2e-3)
+
+    assert gx.rise_time == gx_ref.rise_time
+    assert gx.flat_time == gx_ref.flat_time
+    assert gx.fall_time == gx_ref.fall_time
+    assert gx.amplitude == gx_ref.amplitude
