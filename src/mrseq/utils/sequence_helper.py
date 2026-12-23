@@ -49,7 +49,7 @@ def check_on_raster(value: float, raster_time: float, name: str) -> float:
     rounded_up = round_to_raster(value, raster_time, 'ceil')
     warnings.warn(
         f'{name} = {value * 1e6:.3f} us is not a multiple of the raster time {raster_time * 1e6:.3f} us. '
-        'Rounding up to {rounded_up * 1e6:.3f} us.',
+        f'Rounding up to {rounded_up * 1e6:.3f} us.',
         stacklevel=2,
     )
     return rounded_up

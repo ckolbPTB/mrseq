@@ -335,11 +335,11 @@ def main(
         spin_lock_times = np.array([0.025, 0.050, 0.1])
 
     # define settings of spin-lock preparation pulse
-    rf_spin_lock_duration = 2e-3
+    rf_spin_lock_duration = 1.92e-3
     spin_lock_amplitude = 5.0e-6
     add_spin_lock_spoiler = True
-    spin_lock_spoiler_ramp_time = 6e-4
-    spin_lock_spoiler_flat_time = 8.4e-3
+    spin_lock_spoiler_ramp_time = 6.4e-4
+    spin_lock_spoiler_flat_time = 8.32e-3
 
     # define ADC and gradient timing
     adc_dwell = system.grad_raster_time

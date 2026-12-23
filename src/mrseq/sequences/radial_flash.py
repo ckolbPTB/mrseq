@@ -10,6 +10,7 @@ from raw2ismrmrd.utils import Limits
 from raw2ismrmrd.utils import MatrixSize
 from raw2ismrmrd.utils import create_header
 
+from mrseq.utils import check_on_raster
 from mrseq.utils import find_gx_flat_time_on_adc_raster
 from mrseq.utils import make_trapezoid_readout
 from mrseq.utils import round_to_raster
@@ -103,6 +104,11 @@ def radial_flash_kernel(
 
     if n_dummy_excitations < 0:
         raise ValueError('Number of dummy excitations must be >= 0.')
+
+    rf_duration = check_on_raster(rf_duration, system.rf_raster_time, 'rf_duration')
+    gx_pre_duration = check_on_raster(gx_pre_duration, system.grad_raster_time, 'gx_pre_duration')
+    gx_flat_time = check_on_raster(gx_flat_time, system.grad_raster_time, 'gx_flat_time')
+    gz_spoil_duration = check_on_raster(gz_spoil_duration, system.grad_raster_time, 'gz_spoil_duration')
 
     # create PyPulseq Sequence object and set system limits
     seq = pp.Sequence(system=system)
